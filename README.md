@@ -68,3 +68,7 @@ The rival takes the first legal action in a stable order. It attacks whenever it
 - Add deck building across packs and expand the creature and combat systems.
 - Add server-authoritative multiplayer using the existing action model.
 - Explore player accounts and durable, verifiable card ownership. In this prototype, the collection belongs to the current browser profile.
+
+## License
+
+Evercard is available under the [MIT License](LICENSE).
