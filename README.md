@@ -1,19 +1,50 @@
 # Evercard
 
-Evercard is a browser-based creature card game prototype written in TypeScript, with a Three.js arena and a web interface.
+Evercard is a browser-based creature card game in a TypeScript monorepo. The frontend uses Vite and Three.js. The NestJS backend handles accounts and sessions with Prisma and PostgreSQL.
 
 ## Run locally
 
-Use Node.js 22.13 or newer.
+Use Node.js 22.13 or newer, npm, and Docker Compose.
 
 ```sh
 npm install
 npm run dev
-npm test
-npm run build
 ```
 
-Open the local URL printed by Vite. The production build goes to `dist/`.
+Open the local URL printed by Vite. The game and collection work from the frontend on their own.
+
+To run the local account API, open a second terminal at the repository root.
+
+```sh
+cp -n apps/backend/.env.example apps/backend/.env
+docker compose up -d --wait postgres
+npm run db:migrate
+npm run dev:api
+```
+
+The API listens at `http://127.0.0.1:3000/api`. PostgreSQL runs in Docker and persists data in the `postgres-data` volume. To browse its tables, run `npm run db:studio` and open `http://localhost:5555`. Keep Studio local because it can read and edit database records. Use `docker compose down` to stop PostgreSQL while keeping its data.
+
+## Account API
+
+Registration and login accept JSON with `email` and `password` and return a public user profile, a session token, and its expiration. Sessions last 24 hours. Passwords and session tokens are hashed before storage. The API is available independently of the game UI, and packs still belong to the browser profile.
+
+| Method | Path | Request |
+| --- | --- | --- |
+| POST | `/api/auth/register` | Email and password |
+| POST | `/api/auth/login` | Email and password |
+| GET | `/api/auth/me` | Bearer token |
+| POST | `/api/auth/logout` | Bearer token |
+
+```sh
+curl -sS http://127.0.0.1:3000/api/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"player@example.com","password":"local-demo-password"}'
+
+curl -sS http://127.0.0.1:3000/api/auth/me \
+  -H 'Authorization: Bearer REPLACE_WITH_RETURNED_TOKEN'
+```
+
+Run `npm test` to execute the workspace tests and `npm run build` to build both apps.
 
 ## First playable scope
 
@@ -28,10 +59,9 @@ The rival takes the first legal action in a stable order. It attacks whenever it
 
 ## Project layout
 
-- `src/cards.ts` handles seeded generation and local collection persistence.
-- `src/match.ts` holds the turn rules and action ordering independently of the browser.
-- `src/main.ts` connects the menu, collection, and match screens.
-- `src/arena.ts` renders the battlefield and active creatures using Three.js. The match controls remain available if WebGL is unavailable.
+- `apps/frontend` contains the game engine, menu, local collection, and Three.js arena.
+- `apps/backend` contains the NestJS API, Prisma schema, and database migrations.
+- `compose.yaml` starts the local PostgreSQL database.
 
 ## Future scope
 

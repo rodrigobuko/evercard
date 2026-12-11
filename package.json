@@ -2,14 +2,16 @@
   "name": "evercard",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "engines": { "node": ">=22.13" },
+  "workspaces": ["apps/*"],
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "test": "node --test"
-  },
-  "dependencies": { "three": "0.180.0" },
-  "devDependencies": { "@types/three": "0.180.0", "typescript": "5.9.3", "vite": "7.3.3" }
+    "dev": "npm run dev -w @evercard/frontend",
+    "dev:api": "npm run dev -w @evercard/backend",
+    "build": "npm run build --workspaces",
+    "preview": "npm run preview -w @evercard/frontend",
+    "test": "npm test --workspaces",
+    "db:generate": "npm run db:generate -w @evercard/backend",
+    "db:migrate": "npm run db:migrate -w @evercard/backend",
+    "db:studio": "npm run db:studio -w @evercard/backend"
+  }
 }
